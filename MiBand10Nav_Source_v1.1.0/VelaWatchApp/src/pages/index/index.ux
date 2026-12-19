@@ -1,0 +1,656 @@
+<template>
+  <div class="root">
+    <!-- LAYOUT 1: Full-screen Route-Only OLED on true capsule screen (212x520) -->
+    <div if="{{ layoutMode === 'full' }}" class="layer-fill">
+      <image if="{{ mapUri }}" class="map-full" src="{{ mapUri }}" onerror="onMapImageError" />
+      <div if="{{ !mapUri }}" class="map-placeholder">
+        <text class="placeholder-text">{{ statusText }}</text>
+      </div>
+
+      <div if="{{ showClock }}" class="top-clock-wrap">
+        <text class="clock">{{ clockText }}</text>
+      </div>
+
+      <div if="{{ showSpeed && speedValue }}" class="speed-pill">
+        <text class="speed-num">{{ speedValue }}</text>
+        <text class="speed-unit">km/h</text>
+      </div>
+
+      <text if="{{ showProgress }}" class="meta">{{ metaText }}</text>
+
+      <div class="nav-card" style="background-color: {{ cardBgColor }};">
+        <div class="nav-top">
+          <text class="arrow {{ largeText ? 'arrow-big' : '' }}">{{ arrowGlyph }}</text>
+          <text class="distance {{ largeText ? 'dist-big' : '' }}">{{ distanceText }}</text>
+        </div>
+        <text class="street {{ largeText ? 'street-big' : '' }}">{{ streetName }}</text>
+      </div>
+    </div>
+
+    <!-- LAYOUT 2: Split green top card + bottom route view -->
+    <div if="{{ layoutMode === 'split' }}" class="split-root">
+      <text if="{{ showClock }}" class="split-clock">{{ clockText }}</text>
+
+      <div class="split-banner">
+        <div class="nav-top">
+          <text class="arrow split-arrow {{ largeText ? 'arrow-big' : '' }}">{{ arrowGlyph }}</text>
+          <text class="distance {{ largeText ? 'dist-big' : '' }}">{{ distanceText }}</text>
+        </div>
+        <text class="street {{ largeText ? 'street-big' : '' }}">{{ streetName }}</text>
+      </div>
+
+      <div class="split-map-box">
+        <image if="{{ mapUri }}" class="split-map-img" src="{{ mapUri }}" onerror="onMapImageError" />
+        <div if="{{ !mapUri }}" class="split-map-placeholder">
+          <text class="placeholder-text">{{ statusText }}</text>
+        </div>
+        <text if="{{ showSpeed && speedValue }}" class="split-speed">{{ speedValue }} km/h</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import interconnect from '@system.interconnect'
+import file from '@system.file'
+import vibrator from '@system.vibrator'
+import { ChunkAssembler, parseFrame, directionInfo } from '../../common/packet_decoder'
+
+const MAP_DIR = 'internal://files/'
+const MAP_SLOTS = ['internal://files/map_0.png', 'internal://files/map_1.png']
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
+function decodeBase64ToBytes(b64) {
+  const clean = String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, '')
+  const len = clean.length
+  if (len === 0) return new Uint8Array(0)
+  let pad = 0
+  if (clean[len - 1] === '=') pad++
+  if (len > 1 && clean[len - 2] === '=') pad++
+  const outLen = ((len * 3) >> 2) - pad
+  const out = new Uint8Array(outLen)
+  let o = 0
+  for (let i = 0; i < len; i += 4) {
+    const e1 = B64_CHARS.indexOf(clean[i])
+    const e2 = B64_CHARS.indexOf(clean[i + 1])
+    const e3 = clean[i + 2] === '=' ? 0 : B64_CHARS.indexOf(clean[i + 2])
+    const e4 = clean[i + 3] === '=' ? 0 : B64_CHARS.indexOf(clean[i + 3])
+    const n = (e1 << 18) | (e2 << 12) | (e3 << 6) | e4
+    if (o < outLen) out[o++] = (n >> 16) & 255
+    if (o < outLen) out[o++] = (n >> 8) & 255
+    if (o < outLen) out[o++] = n & 255
+  }
+  return out
+}
+
+export default {
+  private: {
+    // Live navigation state
+    clockText: '--:--',
+    speedValue: '',
+    arrowGlyph: '↑',
+    distanceText: '150 m',
+    streetName: 'Chờ kết nối iPhone...',
+    statusText: 'Mở MiBand10Nav trên iPhone\n(v1.1.0 Route OLED)',
+    metaText: 'v1.1.0',
+    showProgress: true,
+    mapUri: '',
+    mapSlotIndex: 0,
+    lastDirection: -1,
+    lastAppliedSeq: -1,
+
+    // Customizable UI state (defaults: Fullscreen + Pure Black OLED + No Speed)
+    layoutMode: 'full',
+    showClock: true,
+    showSpeed: false,
+    largeText: false,
+    cardBgColor: 'rgba(8, 12, 18, 0.86)',
+
+    // Internal safety & assembly guards
+    isWritingMap: false,
+    pendingWrite: null,
+    assembler: null,
+    mapChunks: null,
+    missTimer: null,
+    conn: null,
+    clockTimer: null
+  },
+
+  onInit() {
+    this.assembler = new ChunkAssembler()
+    this.mapChunks = { seq: -1, total: 0, parts: {}, received: 0 }
+    try {
+      file.delete({ uri: MAP_SLOTS[0], success: () => {}, fail: () => {} })
+      file.delete({ uri: MAP_SLOTS[1], success: () => {}, fail: () => {} })
+      file.mkdir({ uri: MAP_DIR, recursive: true, success: () => {}, fail: () => {} })
+    } catch (e) {}
+    this.updateClock()
+    this.clockTimer = setInterval(() => this.updateClock(), 1000)
+    this.setupInterconnect()
+  },
+
+  onShow() {
+    setTimeout(() => {
+      this.sendWatchEvent({ t: 'hello', v: 11 })
+    }, 150)
+  },
+
+  onDestroy() {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer)
+      this.clockTimer = null
+    }
+    this.clearMissTimer()
+  },
+
+  clearMissTimer() {
+    if (this.missTimer) {
+      clearTimeout(this.missTimer)
+      this.missTimer = null
+    }
+  },
+
+  updateClock() {
+    const now = new Date()
+    const hh = String(now.getHours()).padStart(2, '0')
+    const mm = String(now.getMinutes()).padStart(2, '0')
+    this.clockText = `${hh}:${mm}`
+  },
+
+  setupInterconnect() {
+    try {
+      this.conn = interconnect.instance()
+      this.conn.onmessage = (event) => {
+        this.handleIncomingPayload(event && event.data !== undefined ? event.data : event)
+      }
+      this.conn.onopen = () => {
+        this.statusText = 'Đã nối iPhone — chờ tuyến đường...'
+        this.metaText = 'LINKED'
+        this.lastAppliedSeq = -1
+        this.sendWatchEvent({ t: 'hello', v: 11 })
+      }
+      this.conn.onclose = () => {
+        this.metaText = 'CLOSED'
+      }
+      this.conn.onerror = (err) => {
+        this.statusText = 'Chờ kết nối iPhone...'
+        this.metaText = err && err.code ? `ERR ${err.code}` : 'WAIT'
+      }
+    } catch (e) {
+      this.statusText = 'Chờ BLE / Interconnect'
+    }
+  },
+
+  sendWatchEvent(obj) {
+    try {
+      if (!this.conn) return
+      this.conn.send({
+        data: obj,
+        fail: () => {}
+      })
+    } catch (e) {}
+  },
+
+  onMapImageError() {
+    this.showProgress = true
+    this.metaText = 'IMG_ERR'
+    this.sendWatchEvent({ t: 'map_ack', seq: this.mapChunks.seq, ok: 0, err: 'img_render_fail', uri: this.mapUri })
+  },
+
+  handleIncomingPayload(rawData) {
+    try {
+      if (rawData == null) return
+
+      if (rawData instanceof Uint8Array) {
+        const fullFrame = this.assembler.pushChunk(rawData)
+        if (fullFrame) this.applyPacket(parseFrame(fullFrame))
+        return
+      }
+      if (rawData instanceof ArrayBuffer) {
+        const fullFrame = this.assembler.pushChunk(new Uint8Array(rawData))
+        if (fullFrame) this.applyPacket(parseFrame(fullFrame))
+        return
+      }
+
+      let msg = rawData
+      if (typeof rawData === 'string') {
+        msg = JSON.parse(rawData)
+      }
+      if (!msg || typeof msg !== 'object') return
+
+      if (msg.chunk && Array.isArray(msg.chunk)) {
+        const fullFrame = this.assembler.pushChunk(new Uint8Array(msg.chunk))
+        if (fullFrame) this.applyPacket(parseFrame(fullFrame))
+        return
+      }
+
+      if (msg.t === 'cfg') {
+        this.applyConfigJson(msg)
+        return
+      }
+
+      if (msg.t === 'nav') {
+        this.applyNavJson(msg)
+        return
+      }
+
+      if (msg.t === 'map') {
+        this.applyMapChunkJson(msg)
+      }
+    } catch (err) {
+      this.metaText = 'ERR: ' + (err && err.message ? err.message : 'parse')
+    }
+  },
+
+  applyConfigJson(msg) {
+    const prevLayout = this.layoutMode
+    if (msg.lay === 'split' || msg.lay === 'full') {
+      this.layoutMode = msg.lay
+    }
+    if (msg.clk !== undefined) this.showClock = Boolean(msg.clk)
+    if (msg.sc !== undefined) this.showClock = Boolean(msg.sc)
+    if (msg.spd !== undefined) this.showSpeed = Boolean(msg.spd)
+    if (msg.ss !== undefined) this.showSpeed = Boolean(msg.ss)
+    if (msg.big !== undefined) this.largeText = Boolean(msg.big)
+    if (typeof msg.op === 'number') {
+      const a = Math.max(0.55, Math.min(0.95, msg.op / 100))
+      this.cardBgColor = `rgba(8, 12, 18, ${a.toFixed(2)})`
+    }
+    if (prevLayout !== this.layoutMode && this.mapUri) {
+      const cur = this.mapUri
+      this.mapUri = ''
+      setTimeout(() => {
+        if (!this.mapUri) this.mapUri = cur
+      }, 40)
+    }
+  },
+
+  applyNavJson(msg) {
+    if (msg.lay !== undefined || msg.sc !== undefined || msg.ss !== undefined || msg.big !== undefined || msg.op !== undefined) {
+      this.applyConfigJson(msg)
+    }
+    const dirCode = typeof msg.dir === 'number' ? msg.dir : 0
+    const dir = directionInfo(dirCode)
+    const dist = typeof msg.dist === 'number' ? msg.dist : 0
+    const hdg = typeof msg.hdg === 'number' ? msg.hdg : 0
+    const spd = typeof msg.spd === 'number' ? msg.spd : 0
+    const seq = typeof msg.seq === 'number' ? msg.seq : 0
+
+    this.arrowGlyph = dir.arrow
+    this.distanceText = dist >= 1000 ? (dist / 1000).toFixed(1) + ' km' : dist + ' m'
+    this.streetName = msg.st && String(msg.st).length > 0 ? String(msg.st) : dir.text
+    this.speedValue = spd >= 1 ? String(Math.round(spd)) : ''
+    if (msg.clk) {
+      this.clockText = String(msg.clk)
+    }
+
+    if (!this.mapUri) {
+      this.metaText = `#${seq} • ${hdg}°`
+      this.statusText = 'Đang chờ tuyến đường PNG...'
+    }
+
+    if (dirCode !== this.lastDirection) {
+      this.lastDirection = dirCode
+      try {
+        vibrator.vibrate({ mode: 'short' })
+      } catch (e) {}
+    }
+  },
+
+  isStaleSequence(seq) {
+    if (this.lastAppliedSeq < 0) return false
+    if (seq > this.lastAppliedSeq) return false
+    // Allow session reset / uint16 wrap only when sequence drops sharply
+    if (this.lastAppliedSeq - seq > 40 || seq <= 2) return false
+    return true
+  },
+
+  applyMapChunkJson(msg) {
+    const seq = typeof msg.seq === 'number' ? msg.seq : 0
+    const idx = typeof msg.i === 'number' ? msg.i : 0
+    const total = typeof msg.n === 'number' ? msg.n : 0
+    const data = typeof msg.d === 'string' ? msg.d : ''
+    if (total <= 0 || idx < 0 || idx >= total || !data) return
+    if (this.isStaleSequence(seq)) return
+
+    if (this.mapChunks.seq !== seq || this.mapChunks.total !== total) {
+      this.mapChunks = { seq, total, parts: {}, received: 0 }
+    }
+    if (this.mapChunks.parts[idx] === undefined) {
+      this.mapChunks.parts[idx] = data
+      this.mapChunks.received += 1
+    }
+
+    if (!this.mapUri) {
+      this.statusText = `Đang tải tuyến ${this.mapChunks.received}/${total}`
+      this.metaText = `#${seq} • ${this.mapChunks.received}/${total}`
+    }
+
+    this.clearMissTimer()
+    if (this.mapChunks.received < total) {
+      this.missTimer = setTimeout(() => {
+        const missing = []
+        for (let m = 0; m < total; m++) {
+          if (this.mapChunks.parts[m] === undefined) missing.push(m)
+        }
+        if (missing.length > 0) {
+          this.sendWatchEvent({ t: 'map_miss', seq, miss: missing })
+        }
+      }, 550)
+      return
+    }
+
+    let joined = ''
+    for (let k = 0; k < total; k++) {
+      if (this.mapChunks.parts[k] === undefined) return
+      joined += this.mapChunks.parts[k]
+    }
+    this.mapChunks = { seq, total, parts: {}, received: total }
+
+    const bytes = decodeBase64ToBytes(joined)
+    if (bytes.length < 8) {
+      this.statusText = 'Lỗi giải mã PNG'
+      this.sendWatchEvent({ t: 'map_ack', seq, ok: 0, err: 'b64_empty' })
+      return
+    }
+    this.enqueueMapWrite(bytes, seq)
+  },
+
+  applyPacket(packet) {
+    const dir = directionInfo(packet.direction)
+    this.arrowGlyph = dir.arrow
+    this.distanceText =
+      packet.distanceMeters >= 1000
+        ? (packet.distanceMeters / 1000).toFixed(1) + ' km'
+        : packet.distanceMeters + ' m'
+    this.streetName = packet.streetName || dir.text
+    this.metaText = `#${packet.sequenceNumber}`
+
+    if (packet.direction !== this.lastDirection) {
+      this.lastDirection = packet.direction
+      try {
+        vibrator.vibrate({ mode: 'short' })
+      } catch (e) {}
+    }
+
+    if (packet.miniMapBytes && packet.miniMapBytes.length > 0) {
+      this.enqueueMapWrite(packet.miniMapBytes, packet.sequenceNumber)
+    }
+  },
+
+  enqueueMapWrite(bytes, seq) {
+    if (this.isStaleSequence(seq)) return
+    if (this.isWritingMap) {
+      this.pendingWrite = { bytes, seq }
+      return
+    }
+    this.writeMapImageBytes(bytes, seq)
+  },
+
+  writeMapImageBytes(bytes, seq) {
+    if (!bytes || bytes.length === 0) return
+    if (this.isStaleSequence(seq)) return
+
+    this.isWritingMap = true
+    const oldSlot = this.mapUri
+    this.mapSlotIndex = this.mapSlotIndex === 0 ? 1 : 0
+    const targetUri = MAP_SLOTS[this.mapSlotIndex]
+
+    file.writeArrayBuffer({
+      uri: targetUri,
+      buffer: bytes,
+      position: 0,
+      append: false,
+      success: () => {
+        this.lastAppliedSeq = seq
+        this.mapUri = targetUri
+        this.showProgress = false
+        this.metaText = `#${seq}`
+        this.sendWatchEvent({ t: 'map_ack', seq, ok: 1, mode: 'route_oled', bytes: bytes.length })
+
+        setTimeout(() => {
+          if (oldSlot && oldSlot !== targetUri && oldSlot.indexOf('internal://files/map_') === 0) {
+            try {
+              file.delete({ uri: oldSlot, success: () => {}, fail: () => {} })
+            } catch (e) {}
+          }
+          this.isWritingMap = false
+          if (this.pendingWrite) {
+            const next = this.pendingWrite
+            this.pendingWrite = null
+            this.writeMapImageBytes(next.bytes, next.seq)
+          }
+        }, 100)
+      },
+      fail: (data, code) => {
+        this.isWritingMap = false
+        this.showProgress = true
+        this.statusText = `Lỗi lưu PNG (${code || '?'})`
+        this.sendWatchEvent({ t: 'map_ack', seq, ok: 0, code: code || 0 })
+      }
+    })
+  }
+}
+</script>
+
+<style>
+.root {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+  position: relative;
+}
+
+.layer-fill {
+  width: 212px;
+  height: 520px;
+  position: relative;
+}
+
+.map-full {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 212px;
+  height: 520px;
+  object-fit: cover;
+}
+
+.map-placeholder {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 212px;
+  height: 520px;
+  align-items: center;
+  justify-content: center;
+  padding: 0px 18px;
+}
+
+.placeholder-text {
+  font-size: 13px;
+  color: #9aa7b8;
+  text-align: center;
+}
+
+.top-clock-wrap {
+  position: absolute;
+  top: 8px;
+  left: 56px;
+  width: 100px;
+  height: 26px;
+  border-radius: 13px;
+  background-color: rgba(0, 0, 0, 0.62);
+  align-items: center;
+  justify-content: center;
+}
+
+.clock {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.speed-pill {
+  position: absolute;
+  top: 48px;
+  left: 16px;
+  background-color: #1668e3;
+  border-radius: 14px;
+  padding: 4px 10px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+.speed-num {
+  font-size: 15px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.speed-unit {
+  font-size: 9px;
+  color: #dbeafe;
+  margin-top: -2px;
+}
+
+.meta {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  font-size: 10px;
+  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.62);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.nav-card {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  width: 196px;
+  background-color: rgba(8, 12, 18, 0.86);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-bottom-left-radius: 88px;
+  border-bottom-right-radius: 88px;
+  padding: 10px 14px 18px 14px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-top {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow {
+  font-size: 25px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-right: 6px;
+}
+
+.arrow-big {
+  font-size: 31px;
+}
+
+.distance {
+  font-size: 23px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.dist-big {
+  font-size: 27px;
+}
+
+.street {
+  font-size: 12.5px;
+  color: #eef4fa;
+  text-align: center;
+  lines: 2;
+  margin-top: 3px;
+}
+
+.street-big {
+  font-size: 14.5px;
+}
+
+/* Split layout styles */
+.split-root {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px 8px 8px;
+}
+
+.split-clock {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.split-banner {
+  width: 196px;
+  background-color: #0c3d26;
+  border-top-left-radius: 34px;
+  border-top-right-radius: 34px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  padding: 8px 12px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.split-arrow {
+  color: #24c76b;
+}
+
+.split-map-box {
+  width: 196px;
+  height: 332px;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  border-bottom-left-radius: 88px;
+  border-bottom-right-radius: 88px;
+  background-color: #000000;
+  position: relative;
+  overflow: hidden;
+}
+
+.split-map-img {
+  width: 196px;
+  height: 332px;
+  object-fit: cover;
+}
+
+.split-map-placeholder {
+  width: 196px;
+  height: 332px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.split-speed {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #1668e3;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+</style>
