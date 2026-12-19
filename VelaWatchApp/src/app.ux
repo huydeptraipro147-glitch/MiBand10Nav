@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('[MiBand10Nav] Vela WatchApp started')
+  },
+  onDestroy() {
+    console.info('[MiBand10Nav] Vela WatchApp destroyed')
+  }
+}
+</script>

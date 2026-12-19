@@ -1,0 +1,30 @@
+{
+  "package": "com.miband10nav.watch",
+  "name": "MiBand10Nav",
+  "versionName": "1.1.0",
+  "versionCode": 11,
+  "minPlatformVersion": 1000,
+  "deviceTypeList": [
+    "watch"
+  ],
+  "icon": "/common/logo.png",
+  "features": [
+    { "name": "system.prompt" },
+    { "name": "system.device" },
+    { "name": "system.interconnect" },
+    { "name": "system.file" },
+    { "name": "system.vibrator" }
+  ],
+  "config": {
+    "logLevel": "info",
+    "designWidth": 212
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  }
+}

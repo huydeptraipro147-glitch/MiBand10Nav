@@ -1,0 +1,393 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000000000000000000001 /* MiBand10NavApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* MiBand10NavApp.swift */; };
+		B10000000000000000000002 /* NavModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* NavModels.swift */; };
+		B10000000000000000000003 /* BandPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* BandPacket.swift */; };
+		B10000000000000000000004 /* BandTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* BandTransport.swift */; };
+		B10000000000000000000005 /* MockBandTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* MockBandTransport.swift */; };
+		B10000000000000000000006 /* RealMiBandTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* RealMiBandTransport.swift */; };
+		B10000000000000000000007 /* BandBridgeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* BandBridgeManager.swift */; };
+		B10000000000000000000008 /* MiniMapRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* MiniMapRenderer.swift */; };
+		B10000000000000000000009 /* NavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* NavigationManager.swift */; };
+		B10000000000000000000010 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ContentView.swift */; };
+		B10000000000000000000011 /* NavigationTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* NavigationTabView.swift */; };
+		B10000000000000000000012 /* DestinationSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* DestinationSearchSheet.swift */; };
+		B10000000000000000000013 /* BandPreviewTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* BandPreviewTabView.swift */; };
+		B10000000000000000000014 /* SettingsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* SettingsTabView.swift */; };
+		B10000000000000000000015 /* DirectionIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* DirectionIconView.swift */; };
+		B10000000000000000000016 /* StatusBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* StatusBadgeView.swift */; };
+		B10000000000000000000017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* Assets.xcassets */; };
+		B10000000000000000000018 /* MiFitnessProfileImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000019 /* MiFitnessProfileImporter.swift */; };
+		B10000000000000000000019 /* MiWearAuthScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000020 /* MiWearAuthScaffold.swift */; };
+		B10000000000000000000020 /* XiaomiCloudAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000021 /* XiaomiCloudAuthService.swift */; };
+		B10000000000000000000021 /* XiaomiCloudAuthSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000022 /* XiaomiCloudAuthSheet.swift */; };
+		B10000000000000000000022 /* MiFitnessDevicePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000023 /* MiFitnessDevicePickerSheet.swift */; };
+		B10000000000000000000023 /* MiWearBLEV2Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000024 /* MiWearBLEV2Session.swift */; };
+		B10000000000000000000024 /* RemoteDebugLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000025 /* RemoteDebugLogger.swift */; };
+		B10000000000000000000025 /* PureSQLiteWALAndBPList.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000026 /* PureSQLiteWALAndBPList.swift */; };
+		B10000000000000000000026 /* LocalNotificationRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000027 /* LocalNotificationRelay.swift */; };
+		B10000000000000000000027 /* MiBand10NavWatch.rpk in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000028 /* MiBand10NavWatch.rpk */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000001 /* MiBand10Nav.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MiBand10Nav.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000001 /* MiBand10NavApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiBand10NavApp.swift; sourceTree = "<group>"; };
+		F10000000000000000000002 /* NavModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavModels.swift; sourceTree = "<group>"; };
+		F10000000000000000000003 /* BandPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandPacket.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* BandTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandTransport.swift; sourceTree = "<group>"; };
+		F10000000000000000000005 /* MockBandTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockBandTransport.swift; sourceTree = "<group>"; };
+		F10000000000000000000006 /* RealMiBandTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealMiBandTransport.swift; sourceTree = "<group>"; };
+		F10000000000000000000007 /* BandBridgeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandBridgeManager.swift; sourceTree = "<group>"; };
+		F10000000000000000000008 /* MiniMapRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniMapRenderer.swift; sourceTree = "<group>"; };
+		F10000000000000000000009 /* NavigationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationManager.swift; sourceTree = "<group>"; };
+		F10000000000000000000010 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F10000000000000000000011 /* NavigationTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTabView.swift; sourceTree = "<group>"; };
+		F10000000000000000000012 /* DestinationSearchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationSearchSheet.swift; sourceTree = "<group>"; };
+		F10000000000000000000013 /* BandPreviewTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandPreviewTabView.swift; sourceTree = "<group>"; };
+		F10000000000000000000014 /* SettingsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabView.swift; sourceTree = "<group>"; };
+		F10000000000000000000015 /* DirectionIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionIconView.swift; sourceTree = "<group>"; };
+		F10000000000000000000016 /* StatusBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadgeView.swift; sourceTree = "<group>"; };
+		F10000000000000000000017 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F10000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F10000000000000000000019 /* MiFitnessProfileImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiFitnessProfileImporter.swift; sourceTree = "<group>"; };
+		F10000000000000000000020 /* MiWearAuthScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiWearAuthScaffold.swift; sourceTree = "<group>"; };
+		F10000000000000000000021 /* XiaomiCloudAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XiaomiCloudAuthService.swift; sourceTree = "<group>"; };
+		F10000000000000000000022 /* XiaomiCloudAuthSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XiaomiCloudAuthSheet.swift; sourceTree = "<group>"; };
+		F10000000000000000000023 /* MiFitnessDevicePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiFitnessDevicePickerSheet.swift; sourceTree = "<group>"; };
+		F10000000000000000000024 /* MiWearBLEV2Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiWearBLEV2Session.swift; sourceTree = "<group>"; };
+		F10000000000000000000025 /* RemoteDebugLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDebugLogger.swift; sourceTree = "<group>"; };
+		F10000000000000000000026 /* PureSQLiteWALAndBPList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PureSQLiteWALAndBPList.swift; sourceTree = "<group>"; };
+		F10000000000000000000027 /* LocalNotificationRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotificationRelay.swift; sourceTree = "<group>"; };
+		F10000000000000000000028 /* MiBand10NavWatch.rpk */ = {isa = PBXFileReference; lastKnownFileType = file; path = MiBand10NavWatch.rpk; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C10000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000000000000000000002 /* MiBand10Nav */,
+				G10000000000000000000009 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000000000000000000002 /* MiBand10Nav */ = {
+			isa = PBXGroup;
+			children = (
+				G10000000000000000000003 /* App */,
+				G10000000000000000000004 /* Models */,
+				G10000000000000000000005 /* Transport */,
+				G10000000000000000000006 /* Managers */,
+				G10000000000000000000007 /* Views */,
+				F10000000000000000000017 /* Assets.xcassets */,
+				F10000000000000000000018 /* Info.plist */,
+				F10000000000000000000028 /* MiBand10NavWatch.rpk */,
+			);
+			path = MiBand10Nav;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000001 /* MiBand10NavApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000002 /* NavModels.swift */,
+				F10000000000000000000003 /* BandPacket.swift */,
+				F10000000000000000000019 /* MiFitnessProfileImporter.swift */,
+				F10000000000000000000026 /* PureSQLiteWALAndBPList.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000005 /* Transport */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000004 /* BandTransport.swift */,
+				F10000000000000000000005 /* MockBandTransport.swift */,
+				F10000000000000000000006 /* RealMiBandTransport.swift */,
+				F10000000000000000000020 /* MiWearAuthScaffold.swift */,
+				F10000000000000000000021 /* XiaomiCloudAuthService.swift */,
+				F10000000000000000000024 /* MiWearBLEV2Session.swift */,
+			);
+			path = Transport;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000006 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000007 /* BandBridgeManager.swift */,
+				F10000000000000000000008 /* MiniMapRenderer.swift */,
+				F10000000000000000000009 /* NavigationManager.swift */,
+				F10000000000000000000025 /* RemoteDebugLogger.swift */,
+				F10000000000000000000027 /* LocalNotificationRelay.swift */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				G10000000000000000000008 /* Components */,
+				F10000000000000000000010 /* ContentView.swift */,
+				F10000000000000000000011 /* NavigationTabView.swift */,
+				F10000000000000000000012 /* DestinationSearchSheet.swift */,
+				F10000000000000000000013 /* BandPreviewTabView.swift */,
+				F10000000000000000000014 /* SettingsTabView.swift */,
+				F10000000000000000000022 /* XiaomiCloudAuthSheet.swift */,
+				F10000000000000000000023 /* MiFitnessDevicePickerSheet.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000008 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000015 /* DirectionIconView.swift */,
+				F10000000000000000000016 /* StatusBadgeView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000009 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000001 /* MiBand10Nav.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000000000000000000001 /* MiBand10Nav */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L10000000000000000000002 /* Build configuration list for PBXNativeTarget "MiBand10Nav" */;
+			buildPhases = (
+				S10000000000000000000001 /* Sources */,
+				C10000000000000000000001 /* Frameworks */,
+				R10000000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MiBand10Nav;
+			productName = MiBand10Nav;
+			productReference = A10000000000000000000001 /* MiBand10Nav.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+			};
+			buildConfigurationList = L10000000000000000000001 /* Build configuration list for PBXProject "MiBand10Nav" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = G10000000000000000000001;
+			productRefGroup = G10000000000000000000009 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000000000000000000001 /* MiBand10Nav */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000017 /* Assets.xcassets in Resources */,
+				B10000000000000000000027 /* MiBand10NavWatch.rpk in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000001 /* MiBand10NavApp.swift in Sources */,
+				B10000000000000000000002 /* NavModels.swift in Sources */,
+				B10000000000000000000003 /* BandPacket.swift in Sources */,
+				B10000000000000000000004 /* BandTransport.swift in Sources */,
+				B10000000000000000000005 /* MockBandTransport.swift in Sources */,
+				B10000000000000000000006 /* RealMiBandTransport.swift in Sources */,
+				B10000000000000000000007 /* BandBridgeManager.swift in Sources */,
+				B10000000000000000000008 /* MiniMapRenderer.swift in Sources */,
+				B10000000000000000000009 /* NavigationManager.swift in Sources */,
+				B10000000000000000000010 /* ContentView.swift in Sources */,
+				B10000000000000000000011 /* NavigationTabView.swift in Sources */,
+				B10000000000000000000012 /* DestinationSearchSheet.swift in Sources */,
+				B10000000000000000000013 /* BandPreviewTabView.swift in Sources */,
+				B10000000000000000000014 /* SettingsTabView.swift in Sources */,
+				B10000000000000000000015 /* DirectionIconView.swift in Sources */,
+				B10000000000000000000016 /* StatusBadgeView.swift in Sources */,
+				B10000000000000000000018 /* MiFitnessProfileImporter.swift in Sources */,
+				B10000000000000000000019 /* MiWearAuthScaffold.swift in Sources */,
+				B10000000000000000000020 /* XiaomiCloudAuthService.swift in Sources */,
+				B10000000000000000000021 /* XiaomiCloudAuthSheet.swift in Sources */,
+				B10000000000000000000022 /* MiFitnessDevicePickerSheet.swift in Sources */,
+				B10000000000000000000023 /* MiWearBLEV2Session.swift in Sources */,
+				B10000000000000000000024 /* RemoteDebugLogger.swift in Sources */,
+				B10000000000000000000025 /* PureSQLiteWALAndBPList.swift in Sources */,
+				B10000000000000000000026 /* LocalNotificationRelay.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D10000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		D10000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D10000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 11;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiBand10Nav/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miband10nav.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		D10000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 11;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MiBand10Nav/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.miband10nav.companion;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		L10000000000000000000001 /* Build configuration list for PBXProject "MiBand10Nav" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000000000000000000001 /* Debug */,
+				D10000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L10000000000000000000002 /* Build configuration list for PBXNativeTarget "MiBand10Nav" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000000000000000000003 /* Debug */,
+				D10000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P10000000000000000000001 /* Project object */;
+}

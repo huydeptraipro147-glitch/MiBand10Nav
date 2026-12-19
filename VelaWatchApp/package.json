@@ -1,0 +1,14 @@
+{
+  "name": "miband10nav-watch",
+  "version": "1.0.0",
+  "description": "Mi Band 10 (Xiaomi HyperOS / Vela) turn-by-turn navigation & mini-map receiver",
+  "scripts": {
+    "build": "aiot-toolkit build",
+    "release": "aiot-toolkit release",
+    "watch": "aiot-toolkit watch",
+    "server": "aiot-toolkit server"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "^2.0.0"
+  }
+}
